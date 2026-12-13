@@ -40,13 +40,23 @@ jobs:
           line = ' '.join(f'{x:.1f},{y:.1f}' for x, y in pts)
           s = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 260" font-family="sans-serif" font-size="11">',
                '<text x="400" y="28" text-anchor="middle" font-size="18" fill="#A855F7">My last 31 days</text>']
+          s.append('<style>.l{stroke-dasharray:1;animation:draw 2.5s ease both}.a{animation:fade 1s 1.8s both}'
+                   '.p{animation:fade .4s both}.d{animation:glow 2s ease-in-out infinite}.p:hover .d{r:8px}.t{opacity:0}.p:hover .t{opacity:1}'
+                   '@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes fade{from{opacity:0}}@keyframes glow{50%{fill:#F59E0B}}'
+                   '@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>')
           for k in range(5):
               y = 220 - k * 40
               s.append(f'<path d="M50 {y}H780" stroke="#A855F7" stroke-opacity=".2"/><text x="38" y="{y+4}" text-anchor="end" fill="#38BDF8">{round(top*k/4)}</text>')
-          s.append(f'<polygon points="50,220 {line} 780,220" fill="#A855F7" fill-opacity=".2"/>')
-          s.append(f'<polyline points="{line}" fill="none" stroke="#A855F7" stroke-width="3" stroke-linejoin="round"/>')
-          for (x, y), d in zip(pts, days):
-              s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="#38BDF8"/><text x="{x:.1f}" y="240" text-anchor="middle" fill="#38BDF8">{int(d["date"][-2:])}</text>')
+          s.append(f'<polygon class="a" points="50,220 {line} 780,220" fill="#A855F7" fill-opacity=".2"/>')
+          s.append(f'<polyline class="l" pathLength="1" points="{line}" fill="none" stroke="#A855F7" stroke-width="3" stroke-linejoin="round"/>')
+          for i, ((x, y), d) in enumerate(zip(pts, days)):
+              n, wait = d['contributionCount'], i * 2.3 / len(days)
+              s.append(f'<text x="{x:.1f}" y="240" text-anchor="middle" fill="#38BDF8">{int(d["date"][-2:])}</text>')
+              s.append(f'<g class="p" style="animation-delay:{wait:.2f}s"><circle cx="{x:.1f}" cy="{y:.1f}" r="12" fill="transparent"/>'
+                       f'<circle class="d" cx="{x:.1f}" cy="{y:.1f}" r="4" fill="#38BDF8"/>')
+              if n:
+                  s.append(f'<text x="{x:.1f}" y="{y-10:.1f}" text-anchor="middle" fill="#A855F7">{n}</text>')
+              s.append(f'<text class="t" x="400" y="48" text-anchor="middle" fill="#F59E0B">{d["date"]}: {n} contributions</text></g>')
           open('dist/activity.svg', 'w').write(''.join(s) + '</svg>')
           PY
           python3 graph.py
