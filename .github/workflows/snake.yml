@@ -21,6 +21,36 @@ jobs:
             dist/snake.svg?color_snake=#F59E0B&color_dots=#EDE9FE,#C4B5FD,#A855F7,#38BDF8,#2563EB
             dist/snake-dark.svg?color_snake=#F59E0B&color_dots=#1E1B4B,#4C1D95,#A855F7,#38BDF8,#BAE6FD
 
+      - name: Draw activity graph
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          mkdir -p dist
+          cat > graph.py <<'PY'
+          import json, os, urllib.request
+          q = 'query($u:String!){user(login:$u){contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}'
+          req = urllib.request.Request('https://api.github.com/graphql',
+              data=json.dumps({'query': q, 'variables': {'u': os.environ['OWNER']}}).encode(),
+              headers={'Authorization': 'bearer ' + os.environ['GH_TOKEN']})
+          cal = json.load(urllib.request.urlopen(req))['data']['user']['contributionsCollection']['contributionCalendar']
+          days = [d for w in cal['weeks'] for d in w['contributionDays']][-31:]
+          top = max(4, max(d['contributionCount'] for d in days))
+          pts = [(50 + i * 730 / (len(days) - 1), 220 - d['contributionCount'] * 160 / top) for i, d in enumerate(days)]
+          line = ' '.join(f'{x:.1f},{y:.1f}' for x, y in pts)
+          s = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 260" font-family="sans-serif" font-size="11">',
+               '<text x="400" y="28" text-anchor="middle" font-size="18" fill="#A855F7">My last 31 days</text>']
+          for k in range(5):
+              y = 220 - k * 40
+              s.append(f'<path d="M50 {y}H780" stroke="#A855F7" stroke-opacity=".2"/><text x="38" y="{y+4}" text-anchor="end" fill="#38BDF8">{round(top*k/4)}</text>')
+          s.append(f'<polygon points="50,220 {line} 780,220" fill="#A855F7" fill-opacity=".2"/>')
+          s.append(f'<polyline points="{line}" fill="none" stroke="#A855F7" stroke-width="3" stroke-linejoin="round"/>')
+          for (x, y), d in zip(pts, days):
+              s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="#38BDF8"/><text x="{x:.1f}" y="240" text-anchor="middle" fill="#38BDF8">{int(d["date"][-2:])}</text>')
+          open('dist/activity.svg', 'w').write(''.join(s) + '</svg>')
+          PY
+          python3 graph.py
+
       - uses: crazy-max/ghaction-github-pages@v4
         with:
           target_branch: output
