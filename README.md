@@ -1,4 +1,4 @@
-<img width="80%" alt="Profile animation" src="./banner.gif" />
+<img width="100%" alt="Profile animation" src="./banner.gif" />
 
 ## Hi, I'm Pira ✨
 
@@ -16,7 +16,7 @@ Learning system analysis, dreaming of project management.
 <img height="170" alt="GitHub stats" src="https://github-stats-extended.vercel.app/api?username=nlisfra&show_icons=true&include_all_commits=true&hide_border=true&bg_color=00000000&title_color=A855F7&text_color=38BDF8&icon_color=A855F7" />
 <img height="170" alt="Most used languages" src="https://github-stats-extended.vercel.app/api/top-langs/?username=nlisfra&layout=compact&hide_border=true&bg_color=00000000&title_color=A855F7&text_color=38BDF8&icon_color=A855F7" />
 
-<img width="100%" alt="Contribution activity graph" src="https://raw.githubusercontent.com/nlisfra/nlisfra/output/activity.svg" />
+<a href="https://raw.githubusercontent.com/nlisfra/nlisfra/output/activity.svg"><img width="100%" alt="Contribution activity graph" src="https://raw.githubusercontent.com/nlisfra/nlisfra/output/activity.svg" /></a>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/nlisfra/nlisfra/output/snake-dark.svg" />
